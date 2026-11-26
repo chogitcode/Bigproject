@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personalised Korean Review – Final Working Prototype</title>
+<style>
+  :root{
+    --bg:#EEF1F4;
+    --paper:#FCFCFB;
+    --ink:#20252B;
+    --muted:#68717A;
+    --line:#C8CFD6;
+    --navy:#24364B;
+    --crimson:#A13D4A;
+    --brass:#B88A36;
+    --soft:#F4F6F7;
+    --ok:#2F6049;
+    --ok-bg:#EDF4F0;
+    --bad:#853A42;
+    --bad-bg:#F7ECEE;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI", Arial, Helvetica, sans-serif;
+    line-height:1.5;
+  }
+
+  button,input{font:inherit}
+
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:30px 22px 42px;
+  }
+
+  .top{
+    display:block;
+    background:var(--paper);
+    border-top:7px solid var(--crimson);
+    border-bottom:1px solid var(--line);
+    padding:20px 24px 18px;
+  }
+
+  .top .eyebrow{
+    margin:0 0 5px;
+    color:var(--crimson);
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.11em;
+  }
+
+  .top h1{
+    margin:0;
+    color:var(--navy);
+    font-size:27px;
+    line-height:1.15;
+    font-weight:680;
+  }
+
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    margin-bottom:22px;
+  }
+
+  .step{
+    padding:12px 18px 10px;
+    border-right:1px solid var(--line);
+    color:var(--muted);
+    font-size:12px;
+  }
+
+  .step:last-child{border-right:0}
+
+  .step.active{
+    color:var(--navy);
+    font-weight:700;
+    box-shadow:inset 0 -3px 0 var(--brass);
+  }
+
+  .screen{display:none}
+  .screen.active{display:block}
+
+  .frame{
+    background:var(--paper);
+    border:1px solid var(--line);
+    box-shadow:0 6px 18px rgba(28,40,52,.05);
+  }
+
+  .split{
+    display:grid;
+    grid-template-columns:minmax(0,1.22fr) minmax(300px,.78fr);
+  }
+
+  .content{
+    padding:38px 42px 40px;
+  }
+
+  .photo{
+    position:relative;
+    min-height:470px;
+    border-left:1px solid var(--line);
+    overflow:hidden;
+    background:#D9DEE3;
+  }
+
+  .photo img{
+    width:100%;
+    height:100%;
+    min-height:470px;
+    display:block;
+    object-fit:cover;
+    filter:saturate(.82) contrast(1.02);
+  }
+
+  .photo::after{
+    content:"";
+    position:absolute;
+    left:0;
+    bottom:0;
+    width:68%;
+    height:8px;
+    background:var(--crimson);
+  }
+
+  .section-label{
+    margin-bottom:8px;
+    color:var(--crimson);
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+  }
+
+  h2{
+    margin:0 0 13px;
+    color:var(--navy);
+    font-size:31px;
+    line-height:1.14;
+    font-weight:680;
+  }
+
+  h3{
+    margin:0 0 8px;
+    color:var(--navy);
+    font-size:18px;
+  }
+
+  p{margin:0 0 13px}
+
+  .lead{
+    max-width:700px;
+    color:var(--muted);
+    font-size:15px;
+  }
+
+  .facts{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    margin:25px 0 20px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+
+  .fact{padding:14px 0}
+  .fact + .fact{
+    padding-left:22px;
+    border-left:1px solid var(--line);
+  }
+
+  .fact span{
+    display:block;
+    margin-bottom:4px;
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+
+  .fact strong{
+    color:var(--navy);
+    font-size:14px;
+    font-weight:700;
+  }
+
+  .personalised-note{
+    margin:20px 0;
+    padding:16px 17px;
+    background:#F7F4F2;
+    border-left:4px solid var(--crimson);
+  }
+
+  .focus{
+    margin-top:19px;
+    color:var(--navy);
+    font-weight:700;
+  }
+
+  .actions{
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-top:25px;
+  }
+
+  button{
+    min-height:43px;
+    padding:9px 17px;
+    border:1px solid var(--navy);
+    border-radius:2px;
+    background:var(--navy);
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  button:hover{background:#1C2B3C}
+  button.secondary{
+    background:#fff;
+    color:var(--navy);
+  }
+
+  button:focus-visible,
+  input:focus-visible{
+    outline:3px solid rgba(184,138,54,.34);
+    outline-offset:2px;
+  }
+
+  .compare{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    margin:25px 0 20px;
+    border:1px solid var(--line);
+  }
+
+  .compare-card{
+    padding:23px 24px;
+    min-height:190px;
+  }
+
+  .compare-card + .compare-card{
+    border-left:1px solid var(--line);
+  }
+
+  .compare-label{
+    margin-bottom:9px;
+    color:var(--crimson);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-weight:700;
+  }
+
+  .korean{
+    margin-bottom:1px;
+    color:var(--navy);
+    font-size:23px;
+    font-weight:750;
+  }
+
+  .roman{
+    margin-bottom:10px;
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  .english{
+    margin-bottom:4px;
+    font-size:15px;
+    font-weight:700;
+  }
+
+  .meaning{
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  .practice{max-width:780px}
+
+  .scenario{
+    margin:21px 0 23px;
+    padding:15px 17px;
+    background:var(--soft);
+    border-left:4px solid var(--brass);
+  }
+
+  .options{
+    display:grid;
+    gap:10px;
+    margin:15px 0 18px;
+  }
+
+  .option{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:11px;
+    align-items:start;
+    padding:14px 15px;
+    background:#fff;
+    border:1px solid var(--line);
+    cursor:pointer;
+  }
+
+  .option:hover{
+    border-color:#9BA5AF;
+    background:#FAFBFB;
+  }
+
+  .option-main{
+    color:var(--navy);
+    font-weight:700;
+  }
+
+  .option-sub{
+    margin-top:2px;
+    color:var(--muted);
+    font-size:12px;
+  }
+
+  .feedback{
+    display:none;
+    margin-top:19px;
+    padding:16px 17px;
+    border:1px solid;
+  }
+
+  .feedback.show{display:block}
+
+  .feedback.correct{
+    color:var(--ok);
+    background:var(--ok-bg);
+    border-color:#B8D0C2;
+  }
+
+  .feedback.incorrect{
+    color:var(--bad);
+    background:var(--bad-bg);
+    border-color:#DFBDC2;
+  }
+
+  .feedback strong{
+    display:block;
+    margin-bottom:5px;
+  }
+
+  .next{
+    display:none;
+    margin-top:20px;
+    padding-top:17px;
+    border-top:1px solid var(--line);
+  }
+
+  .next.show{display:block}
+
+  .next p{
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  .footer{
+    margin-top:15px;
+    color:#56606A;
+    font-size:11px;
+    text-align:right;
+  }
+
+  @media(max-width:780px){
+    .page{padding:18px 12px 28px}
+    .split{grid-template-columns:1fr}
+    .photo{
+      border-left:0;
+      border-top:1px solid var(--line);
+      min-height:260px;
+    }
+    .photo img{min-height:260px}
+    .content{padding:26px 24px}
+    .facts,.compare{grid-template-columns:1fr}
+    .fact + .fact,
+    .compare-card + .compare-card{
+      border-left:0;
+      border-top:1px solid var(--line);
+      padding-left:0;
+    }
+    .compare-card + .compare-card{padding:23px 24px}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="top">
+    <div>
+      <div class="eyebrow">Personalised post-lesson review</div>
+      <h1>Personalised Korean Learning</h1>
+    </div>
+  </header>
+
+  <nav class="steps" aria-label="Review sequence">
+    <div class="step active" id="step1">1 · Personalised review</div>
+    <div class="step" id="step2">2 · Previous error</div>
+    <div class="step" id="step3">3 · Targeted practice</div>
+  </nav>
+
+  <!-- SCREEN 1: PERSONALISED REVIEW -->
+  <section class="screen active" id="screen1">
+    <div class="frame split">
+      <div class="content">
+        <div class="section-label">Your personalised review</div>
+        <h2>Today’s review starts from your last lesson</h2>
+
+        <p class="lead">
+          This short follow-up focuses on an area that caused difficulty before, rather than giving you general practice that may not match what you need.
+        </p>
+
+        <div class="facts">
+          <div class="fact">
+            <span>Previous lesson</span>
+            <strong>Shopping &amp; Clothing</strong>
+          </div>
+          <div class="fact">
+            <span>Recurring error</span>
+            <strong>Expressing desire vs. asking permission</strong>
+          </div>
+        </div>
+
+        <div class="personalised-note">
+          You repeatedly used <strong>-고 싶어요 (go sipeoyo)</strong>, an expression for wanting to do something, when the situation required asking for permission.
+          This short review focuses on that recurring error.
+        </div>
+
+        <div class="focus">
+          Today’s focus: asking for permission in a familiar everyday situation.
+        </div>
+
+        <div class="actions">
+          <button type="button" data-go="screen2">Start review</button>
+        </div>
+      </div>
+
+      <div class="photo">
+        <img
+          src="https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&fit=crop&w=1200&q=85"
+          alt="Clothing shop setting used as the context for the personalised review">
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: PREVIOUS ERROR -->
+  <section class="screen" id="screen2">
+    <div class="frame">
+      <div class="content">
+        <div class="section-label">Previous error</div>
+        <h2>Let’s look at the error from your last lesson</h2>
+
+        <p class="lead">
+          You used an expression of desire when the situation required asking for permission.
+        </p>
+
+        <div class="compare">
+          <div class="compare-card">
+            <div class="compare-label">Desire</div>
+            <div class="korean">입고 싶어요.</div>
+            <div class="roman">(ipgo sipeoyo)</div>
+            <div class="english">“I want to wear it.”</div>
+            <div class="meaning">Use this when you are saying what you want to do.</div>
+          </div>
+
+          <div class="compare-card">
+            <div class="compare-label">Permission</div>
+            <div class="korean">입어 봐도 돼요?</div>
+            <div class="roman">(ibeo bwado dwaeyo?)</div>
+            <div class="english">“May I try it on?”</div>
+            <div class="meaning">Use this when you need to know whether something is allowed.</div>
+          </div>
+        </div>
+
+        <p>
+          Use an expression of desire when you are saying what you want to do.
+          Ask for permission when you need to know whether something is allowed.
+        </p>
+
+        <div class="actions">
+          <button class="secondary" type="button" data-go="screen1">Back</button>
+          <button type="button" data-go="screen3">Try it</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: TARGETED PRACTICE + SAME-SCREEN FEEDBACK -->
+  <section class="screen" id="screen3">
+    <div class="frame">
+      <div class="content practice">
+        <div class="section-label">Targeted practice</div>
+        <h2>Try it</h2>
+
+        <div class="scenario">
+          You are in a shop and want to know if you are allowed to try something on.
+        </div>
+
+        <h3>Which response fits the situation?</h3>
+
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="answer" value="desire">
+            <span>
+              <div class="option-main">A. 입고 싶어요.</div>
+              <div class="option-sub">(ipgo sipeoyo) · “I want to wear it.”</div>
+            </span>
+          </label>
+
+          <label class="option">
+            <input type="radio" name="answer" value="permission">
+            <span>
+              <div class="option-main">B. 입어 봐도 돼요?</div>
+              <div class="option-sub">(ibeo bwado dwaeyo?) · “May I try it on?”</div>
+            </span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="secondary" type="button" data-go="screen2">Back</button>
+          <button type="button" id="checkAnswer">Check answer</button>
+        </div>
+
+        <div class="feedback correct" id="correctFeedback" aria-live="polite">
+          <strong>Correct</strong>
+          <div>
+            Yes. <strong>입어 봐도 돼요? (ibeo bwado dwaeyo?)</strong> asks for permission, so it fits this situation.
+          </div>
+          <div class="actions">
+            <button type="button" id="continueButton">Continue</button>
+          </div>
+        </div>
+
+        <div class="feedback incorrect" id="incorrectFeedback" aria-live="polite">
+          <strong>Try again</strong>
+          <div>
+            <strong>입고 싶어요 (ipgo sipeoyo)</strong> expresses what you want to do.
+            Here, you need to ask whether the action is allowed.
+          </div>
+          <div class="actions">
+            <button class="secondary" type="button" id="tryAgainButton">Try again</button>
+          </div>
+        </div>
+
+        <div class="next" id="nextStep">
+          <h3>Next step</h3>
+          <p>
+            Continue to a transfer task where you use the same distinction in a new but related situation without direct guidance.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">Seoyeong Cho · M2 SmartEdTech · BIG Project</div>
+</main>
+
+<script>
+(() => {
+  const screens = [...document.querySelectorAll('.screen')];
+  const steps = [
+    document.getElementById('step1'),
+    document.getElementById('step2'),
+    document.getElementById('step3')
+  ];
+
+  function show(id){
+    screens.forEach(s => s.classList.toggle('active', s.id === id));
+    const index = id === 'screen1' ? 0 : id === 'screen2' ? 1 : 2;
+    steps.forEach((s,i) => s.classList.toggle('active', i === index));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  document.querySelectorAll('[data-go]').forEach(btn => {
+    btn.addEventListener('click', () => show(btn.dataset.go));
+  });
+
+  const correct = document.getElementById('correctFeedback');
+  const incorrect = document.getElementById('incorrectFeedback');
+  const nextStep = document.getElementById('nextStep');
+
+  document.getElementById('checkAnswer').addEventListener('click', () => {
+    correct.classList.remove('show');
+    incorrect.classList.remove('show');
+    nextStep.classList.remove('show');
+
+    const selected = document.querySelector('input[name="answer"]:checked');
+
+    if (!selected) {
+      incorrect.innerHTML = `
+        <strong>Choose an answer first</strong>
+        <div>Select the response that best fits the situation, then check your answer.</div>
+      `;
+      incorrect.classList.add('show');
+      return;
+    }
+
+    if (selected.value === 'permission') {
+      correct.classList.add('show');
+    } else {
+      incorrect.innerHTML = `
+        <strong>Try again</strong>
+        <div>
+          <strong>입고 싶어요 (ipgo sipeoyo)</strong> expresses what you want to do.
+          Here, you need to ask whether the action is allowed.
+        </div>
+        <div class="actions">
+          <button class="secondary" type="button" id="tryAgainDynamic">Try again</button>
+        </div>
+      `;
+      incorrect.classList.add('show');
+      document.getElementById('tryAgainDynamic').addEventListener('click', resetPractice);
+    }
+  });
+
+  function resetPractice(){
+    document.querySelectorAll('input[name="answer"]').forEach(i => i.checked = false);
+    incorrect.classList.remove('show');
+  }
+
+  const fixedTryAgain = document.getElementById('tryAgainButton');
+  if (fixedTryAgain) fixedTryAgain.addEventListener('click', resetPractice);
+
+  document.getElementById('continueButton').addEventListener('click', () => {
+    nextStep.classList.add('show');
+  });
+})();
+</script>
+</body>
+</html>
